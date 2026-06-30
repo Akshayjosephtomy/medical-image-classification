@@ -123,7 +123,10 @@ def load_model(
 
 def _preprocess(image_bytes: bytes):
     """Return (input_tensor, original_array_224)."""
-    pil  = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+    try:
+        pil = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+    except Exception as exc:
+        raise ValueError("Invalid or corrupt image file.") from exc
     orig = np.array(pil.resize((224, 224)))
     tensor = _transform(pil).unsqueeze(0)
     return tensor, orig
@@ -306,6 +309,8 @@ def api_predict():
                 if not _model_is_trained else None
             ),
         })
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
     except Exception as exc:
         logger.exception("API prediction error")
         return jsonify({"error": str(exc)}), 500
