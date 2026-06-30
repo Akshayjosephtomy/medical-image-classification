@@ -1,0 +1,48 @@
+# ── Python cache ──────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# ── Virtual environments ───────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ── Data (large files not tracked) ────────────────────────────────────────────
+data/raw/
+data/processed/
+
+# ── Model checkpoints ─────────────────────────────────────────────────────────
+models/saved/*.pth
+models/saved/*.pt
+
+# ── Results & logs ────────────────────────────────────────────────────────────
+results/
+logs/
+
+# ── Flask uploads ─────────────────────────────────────────────────────────────
+flask_app/uploads/
+
+# ── Jupyter ───────────────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ── IDE / OS ──────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# ── Kaggle API key (NEVER commit) ─────────────────────────────────────────────
+kaggle.json
+*.json.bak
+
+# ── Environment files ─────────────────────────────────────────────────────────
+.env
+.env.*
+
+# Temp files
+.tmp_*

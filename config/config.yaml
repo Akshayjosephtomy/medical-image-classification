@@ -1,0 +1,73 @@
+project:
+  name: "Medical Image Classification"
+  version: "1.0.0"
+  author: "Akshay Joseph Tomy"
+  description: "Federated learning framework for medical image classification with privacy and XAI"
+
+paths:
+  data_raw: "data/raw"
+  data_processed: "data/processed"
+  models: "models/saved"
+  results: "results"
+  logs: "logs"
+
+dataset:
+  name: "chest_xray"          # Options: "chest_xray", "brain_mri"
+  num_classes: 2
+  classes:
+    chest_xray: ["NORMAL", "PNEUMONIA"]
+    brain_mri:  ["no_tumor", "tumor"]
+  image_size: [224, 224]
+  train_split: 0.70
+  val_split:   0.15
+  test_split:  0.15
+
+training:
+  epochs: 50
+  batch_size: 32
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  optimizer: "adam"            # "adam" | "sgd"
+  scheduler: "cosine"          # "cosine" | "step"
+  early_stopping_patience: 10
+  device: "auto"               # "auto" | "cuda" | "cpu"
+
+federated:
+  enabled: true
+  num_clients: 5
+  num_rounds: 20
+  fraction_fit: 0.8
+  min_fit_clients: 3
+  min_available_clients: 5
+  local_epochs: 3
+  strategy: "fedavg"           # "fedavg" | "fedprox"
+  proximal_mu: 0.1             # FedProx coefficient
+
+privacy:
+  use_differential_privacy: true
+  epsilon: 1.0
+  delta: 1.0e-5
+  max_grad_norm: 1.0
+  noise_multiplier: 1.1
+
+model:
+  architecture: "resnet50"     # "resnet50" | "custom_cnn"
+  pretrained: true
+  freeze_backbone: false
+  dropout: 0.5
+  num_features: 256
+
+xai:
+  use_gradcam: true
+  use_lime: true
+  target_layer: "layer4"
+  num_samples_lime: 1000
+  output_dir: "results/xai"
+
+flask:
+  host: "127.0.0.1"
+  port: 5000
+  debug: false
+  max_upload_size: 16777216    # 16 MB
+  allowed_extensions: ["png", "jpg", "jpeg"]
+  upload_folder: "flask_app/uploads"

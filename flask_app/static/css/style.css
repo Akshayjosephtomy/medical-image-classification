@@ -1,0 +1,95 @@
+/* ── Medical Image Classifier — Custom Styles ───────────────────────────── */
+
+:root {
+  --primary: #0d6efd;
+  --success: #198754;
+  --danger:  #dc3545;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background-color: #f5f7fa;
+}
+
+/* ── Hero icon circle ────────────────────────────────────────────────────── */
+.hero-icon {
+  width: 90px; height: 90px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Upload drop-zone ────────────────────────────────────────────────────── */
+.upload-area {
+  border: 2px dashed #c8d6e5;
+  border-radius: 12px;
+  background: #f8fafc;
+  cursor: pointer;
+  min-height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color .25s, background .25s, transform .2s;
+}
+.upload-area:hover,
+.upload-area.drag-over {
+  border-color: var(--primary);
+  background: #e8f0fe;
+  transform: scale(1.01);
+}
+
+/* ── Cards ───────────────────────────────────────────────────────────────── */
+.card {
+  border-radius: 12px;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.09) !important;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+.btn {
+  border-radius: 8px;
+  transition: transform .15s, box-shadow .15s;
+}
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0,0,0,.14);
+}
+
+/* ── Progress bars ───────────────────────────────────────────────────────── */
+.progress { border-radius: 10px; }
+.progress-bar { border-radius: 10px; }
+
+/* ── Alerts ──────────────────────────────────────────────────────────────── */
+.alert {
+  border: none;
+  border-left: 4px solid;
+  border-radius: 10px;
+}
+.alert-warning { border-color: #ffc107; background: #fff8e1; }
+.alert-info    { border-color: #0dcaf0; background: #e1f5fe; }
+.alert-danger  { border-color: var(--danger); background: #fdecea; }
+.alert-success { border-color: var(--success); background: #e8f5e9; }
+
+/* ── Table ───────────────────────────────────────────────────────────────── */
+.table-borderless td { padding: .35rem .75rem; }
+.w-40 { width: 40%; }
+
+/* ── Code ────────────────────────────────────────────────────────────────── */
+code {
+  background: #f1f3f5;
+  color: #e83e8c;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: .875em;
+}
+
+/* ── Loading overlay ─────────────────────────────────────────────────────── */
+#loadingOverlay { backdrop-filter: blur(4px); }
+
+/* ── Smooth scroll ───────────────────────────────────────────────────────── */
+html { scroll-behavior: smooth; }

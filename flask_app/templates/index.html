@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Medical Image Classifier — Upload{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+
+    <!-- Hero -->
+    <div class="text-center mb-5 mt-2">
+      <div class="hero-icon mx-auto mb-3">
+        <i class="fas fa-x-ray fa-3x text-white"></i>
+      </div>
+      <h1 class="display-6 fw-bold">Medical Image Classifier</h1>
+      <p class="lead text-muted">
+        Upload a chest X-ray or brain MRI to receive AI-powered
+        classification with Grad-CAM explainability.
+      </p>
+      <span class="badge bg-warning text-dark px-3 py-2">
+        <i class="fas fa-exclamation-triangle me-1"></i>
+        Academic Use Only — Not for Clinical Diagnosis
+      </span>
+    </div>
+
+    <!-- Upload card -->
+    <div class="card shadow border-0 mb-4">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="fas fa-upload me-2"></i>Upload Medical Image</h5>
+      </div>
+      <div class="card-body p-4">
+        <form id="uploadForm" action="{{ url_for('predict') }}"
+              method="post" enctype="multipart/form-data">
+
+          <div id="dropZone" class="upload-area mb-4">
+            <!-- Placeholder -->
+            <div id="uploadPlaceholder" class="text-center py-5">
+              <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3 d-block"></i>
+              <p class="text-muted mb-2">Drag &amp; drop here, or</p>
+              <label class="btn btn-outline-primary" for="fileInput">
+                <i class="fas fa-folder-open me-2"></i>Browse Files
+              </label>
+              <input type="file" id="fileInput" name="file"
+                     accept=".png,.jpg,.jpeg" class="d-none" required>
+              <p class="small text-muted mt-2">PNG · JPG · JPEG &nbsp;|&nbsp; Max 16 MB</p>
+            </div>
+            <!-- Preview -->
+            <div id="imagePreview" class="d-none text-center py-3">
+              <img id="previewImg" src="" alt="Preview"
+                   class="img-fluid rounded shadow-sm" style="max-height:240px;">
+              <p class="mt-2 small text-muted" id="fileName"></p>
+            </div>
+          </div>
+
+          <div class="text-center d-flex justify-content-center gap-3">
+            <button type="submit" class="btn btn-primary btn-lg px-5">
+              <i class="fas fa-microscope me-2"></i>Analyse
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-lg"
+                    onclick="clearImage()">
+              <i class="fas fa-times me-2"></i>Clear
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Feature tiles -->
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="card border-0 bg-light h-100 text-center p-3">
+          <i class="fas fa-brain fa-2x text-primary mb-2"></i>
+          <h6 class="fw-bold mb-1">ResNet50 Transfer Learning</h6>
+          <p class="small text-muted mb-0">ImageNet pretrained backbone fine-tuned on medical images</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 bg-light h-100 text-center p-3">
+          <i class="fas fa-eye fa-2x text-success mb-2"></i>
+          <h6 class="fw-bold mb-1">Grad-CAM &amp; LIME</h6>
+          <p class="small text-muted mb-0">Visualise which regions drove the prediction</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 bg-light h-100 text-center p-3">
+          <i class="fas fa-shield-alt fa-2x text-warning mb-2"></i>
+          <h6 class="fw-bold mb-1">Federated + DP</h6>
+          <p class="small text-muted mb-0">FedAvg / FedProx with differential-privacy gradient noise</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Loading overlay -->
+<div id="loadingOverlay"
+     class="d-none position-fixed top-0 start-0 w-100 h-100
+            align-items-center justify-content-center"
+     style="z-index:9999; background:rgba(255,255,255,.8); display:none!important;">
+  <div class="text-center">
+    <div class="spinner-border text-primary" style="width:3rem;height:3rem;"></div>
+    <p class="mt-3 fw-bold text-primary">Analysing image …</p>
+  </div>
+</div>
+{% endblock %}
