@@ -10,7 +10,6 @@ Usage
 
 import argparse
 import logging
-import os
 import shutil
 import sys
 from pathlib import Path
@@ -23,7 +22,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from data.dataset import MedicalImageDataset, create_dataloaders, get_transforms
+from data.dataset import create_dataloaders, get_transforms
 from evaluation.metrics import ModelEvaluator
 from models.resnet_model import get_model
 from xai.gradcam import GradCAM, GradCAMPlusPlus

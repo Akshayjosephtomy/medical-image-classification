@@ -19,7 +19,6 @@ import secrets
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Optional
 
 import cv2
 import numpy as np

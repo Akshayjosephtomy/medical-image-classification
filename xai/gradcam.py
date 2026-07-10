@@ -135,10 +135,13 @@ class GradCAM:
         overlay             = self.overlay_on_image(original_image, cam)
 
         fig, axes = plt.subplots(1, 3, figsize=(15, 5))
-        axes[0].imshow(original_image);  axes[0].set_title("Original");  axes[0].axis("off")
+        axes[0].imshow(original_image)
+        axes[0].set_title("Original")
+        axes[0].axis("off")
 
         im = axes[1].imshow(cam, cmap="jet", vmin=0, vmax=1)
-        axes[1].set_title("Grad-CAM Heatmap"); axes[1].axis("off")
+        axes[1].set_title("Grad-CAM Heatmap")
+        axes[1].axis("off")
         plt.colorbar(im, ax=axes[1], fraction=0.046, pad=0.04)
 
         label = (

@@ -189,10 +189,13 @@ class LIMEImageExplainer:
         )
 
         fig, axes = plt.subplots(1, 3, figsize=(15, 5))
-        axes[0].imshow(image);  axes[0].set_title("Original");  axes[0].axis("off")
+        axes[0].imshow(image)
+        axes[0].set_title("Original")
+        axes[0].axis("off")
 
         im = axes[1].imshow(imap, cmap="RdYlGn", vmin=0, vmax=1)
-        axes[1].set_title("LIME Feature Importance");  axes[1].axis("off")
+        axes[1].set_title("LIME Feature Importance")
+        axes[1].axis("off")
         plt.colorbar(im, ax=axes[1], fraction=0.046, pad=0.04)
 
         axes[2].imshow(highlighted)
