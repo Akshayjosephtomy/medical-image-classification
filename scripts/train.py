@@ -94,12 +94,13 @@ def train_standard(cfg: dict) -> dict:
 # ── Federated training ─────────────────────────────────────────────────────────
 def train_federated(cfg: dict) -> dict:
     logger.info("=== Federated Learning Training ===")
-    dc, tc, fc, mc, pc = (
+    dc, tc, fc, mc, pc, ec = (
         cfg["dataset"],
         cfg["training"],
         cfg["federated"],
         cfg["model"],
         cfg.get("privacy", {}),
+        cfg.get("encryption", {}),
     )
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -138,7 +139,7 @@ def train_federated(cfg: dict) -> dict:
         pretrained=mc["pretrained"],
         dropout=mc["dropout"],
     )
-    train_cfg = {**tc, "privacy": pc}
+    train_cfg = {**tc, "privacy": pc, "encryption": ec}
     server = FederatedServer(global_model, train_cfg, device)
 
     # Create clients

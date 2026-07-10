@@ -50,6 +50,17 @@ privacy:
   max_grad_norm: 1.0
   noise_multiplier: 1.1
 
+encryption:
+  use_homomorphic_encryption: true
+  scheme: "paillier"
+  key_length: 1024
+  scale: 10000
+  # Keep this small for practical runtime and memory.
+  # These defaults encrypt only the final classifier layer updates.
+  target_parameter_patterns:
+    - "classifier.4.weight"
+    - "classifier.4.bias"
+
 model:
   architecture: "resnet50"     # "resnet50" | "custom_cnn"
   pretrained: true

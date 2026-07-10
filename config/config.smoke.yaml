@@ -1,0 +1,82 @@
+project:
+  name: "Medical Image Classification"
+  version: "1.0.0"
+  author: "Akshay Joseph Tomy"
+  description: "Smoke config for end-to-end functional testing"
+
+paths:
+  data_raw: "data/raw"
+  data_processed: "data/processed"
+  models: "models/saved"
+  results: "results"
+  logs: "logs"
+
+dataset:
+  name: "chest_xray"
+  num_classes: 2
+  classes:
+    chest_xray: ["NORMAL", "PNEUMONIA"]
+    brain_mri: ["no_tumor", "tumor"]
+  image_size: [224, 224]
+  train_split: 0.70
+  val_split: 0.15
+  test_split: 0.15
+
+training:
+  epochs: 1
+  batch_size: 8
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  optimizer: "adam"
+  scheduler: "cosine"
+  early_stopping_patience: 2
+  device: "auto"
+
+federated:
+  enabled: true
+  num_clients: 3
+  num_rounds: 1
+  fraction_fit: 1.0
+  min_fit_clients: 3
+  min_available_clients: 3
+  local_epochs: 1
+  strategy: "fedavg"
+  proximal_mu: 0.1
+
+privacy:
+  use_differential_privacy: true
+  epsilon: 1.0
+  delta: 1.0e-5
+  max_grad_norm: 1.0
+  noise_multiplier: 1.1
+
+encryption:
+  use_homomorphic_encryption: true
+  scheme: "paillier"
+  key_length: 1024
+  scale: 10000
+  target_parameter_patterns:
+    - "classifier.4.weight"
+    - "classifier.4.bias"
+
+model:
+  architecture: "resnet50"
+  pretrained: false
+  freeze_backbone: false
+  dropout: 0.5
+  num_features: 256
+
+xai:
+  use_gradcam: true
+  use_lime: true
+  target_layer: "layer4"
+  num_samples_lime: 200
+  output_dir: "results/xai"
+
+flask:
+  host: "127.0.0.1"
+  port: 5000
+  debug: false
+  max_upload_size: 16777216
+  allowed_extensions: ["png", "jpg", "jpeg"]
+  upload_folder: "flask_app/uploads"

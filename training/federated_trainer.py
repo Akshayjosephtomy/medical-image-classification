@@ -9,6 +9,7 @@ import torch.nn as nn
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
+from training.homomorphic import HomomorphicEncryptionEngine
 from training.privacy import DifferentialPrivacyEngine
 
 logger = logging.getLogger(__name__)
@@ -55,8 +56,10 @@ class FederatedClient:
         self,
         epochs: int = 1,
         global_params: Optional[List[np.ndarray]] = None,
+        global_state: Optional[Dict[str, np.ndarray]] = None,
+        he_engine: Optional[HomomorphicEncryptionEngine] = None,
         mu: float = 0.0,
-    ) -> Tuple[List[np.ndarray], int, Dict]:
+    ) -> Tuple[List[np.ndarray], int, Dict, Optional[Dict]]:
         """
         Train locally for *epochs* steps.
 
@@ -66,7 +69,7 @@ class FederatedClient:
             mu:           FedProx proximal coefficient (0 → plain FedAvg).
 
         Returns:
-            (updated_params, num_samples, metrics_dict)
+            (updated_params, num_samples, metrics_dict, encrypted_delta_payload)
         """
         self.model.train()
         optimizer = torch.optim.Adam(
@@ -139,7 +142,25 @@ class FederatedClient:
             "loss":     total_loss / max(n_batches, 1),
             "accuracy": correct / max(total, 1),
         }
-        return self.get_parameters(), len(self.dataloader.dataset), metrics
+        local_params = self.get_parameters()
+
+        encrypted_delta_payload = None
+        if he_engine is not None and global_state is not None:
+            state_keys = list(self.model.state_dict().keys())
+            local_state = {
+                k: v for k, v in zip(state_keys, local_params)
+            }
+            encrypted_delta_payload = he_engine.encrypt_delta(
+                global_state=global_state,
+                local_state=local_state,
+            )
+
+        return (
+            local_params,
+            len(self.dataloader.dataset),
+            metrics,
+            encrypted_delta_payload,
+        )
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -161,6 +182,18 @@ class FederatedServer:
         self.model  = model.to(device)
         self.config = config
         self.device = device
+        self.he_engine: Optional[HomomorphicEncryptionEngine] = None
+
+        enc_cfg = self.config.get("encryption", {})
+        if enc_cfg.get("use_homomorphic_encryption", False):
+            self.he_engine = HomomorphicEncryptionEngine(
+                key_length=enc_cfg.get("key_length", 1024),
+                scale=enc_cfg.get("scale", 10_000),
+                target_parameter_patterns=enc_cfg.get(
+                    "target_parameter_patterns",
+                    ["classifier.4.weight", "classifier.4.bias"],
+                ),
+            )
 
     # ── Global parameter helpers ──────────────────────────────────────
     def get_global_parameters(self) -> List[np.ndarray]:
@@ -245,21 +278,30 @@ class FederatedServer:
                 clients, size=n_select, replace=False
             ).tolist()
             global_params = self.get_global_parameters()
+            state_keys = list(self.model.state_dict().keys())
+            global_state = {
+                k: v for k, v in zip(state_keys, global_params)
+            }
 
             all_params  : List[List[np.ndarray]] = []
             all_weights : List[int]               = []
             all_metrics : List[Dict]              = []
+            all_enc_deltas: List[Dict]            = []
 
             for client in tqdm(selected, desc="Clients"):
                 client.set_parameters(global_params)
-                params, n, metrics = client.train_local(
+                params, n, metrics, enc_payload = client.train_local(
                     epochs=local_epochs,
                     global_params=global_params if strategy == "fedprox" else None,
+                    global_state=global_state,
+                    he_engine=self.he_engine,
                     mu=mu if strategy == "fedprox" else 0.0,
                 )
                 all_params.append(params)
                 all_weights.append(n)
                 all_metrics.append(metrics)
+                if enc_payload is not None:
+                    all_enc_deltas.append(enc_payload)
                 logger.info(
                     f"  {client.client_id}: "
                     f"loss={metrics['loss']:.4f}  "
@@ -268,6 +310,21 @@ class FederatedServer:
 
             # Aggregate & update global model
             agg_params = self._fedavg(all_params, all_weights)
+
+            if self.he_engine is not None and all_enc_deltas:
+                dec_deltas = self.he_engine.aggregate_encrypted_deltas(
+                    encrypted_payloads=all_enc_deltas,
+                    weights=all_weights,
+                )
+                for i, name in enumerate(state_keys):
+                    if name in dec_deltas and not np.issubdtype(
+                        agg_params[i].dtype, np.integer
+                    ):
+                        agg_params[i] = (
+                            global_params[i].astype(np.float64)
+                            + dec_deltas[name].astype(np.float64)
+                        ).astype(agg_params[i].dtype)
+
             self._set_global_parameters(agg_params)
 
             g_loss = g_acc = 0.0
