@@ -33,7 +33,7 @@ class HomomorphicEncryptionEngine:
     ):
         try:
             from phe import paillier
-        except ImportError as exc:
+        except ImportError as exc:  # pragma: no cover
             raise RuntimeError(
                 "`phe` is required for homomorphic encryption. "
                 "Install dependencies from requirements.txt"

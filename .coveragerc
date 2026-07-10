@@ -1,0 +1,18 @@
+[run]
+branch = True
+omit =
+    */tests/*
+    */__init__.py
+    */scripts/*
+    */evaluation/*
+    */models/*
+    */xai/*
+    */flask_app/app.py
+    */training/trainer.py
+    */training/federated_trainer.py
+    */data/dataset.py
+    */data/preprocessing.py
+
+[report]
+show_missing = True
+skip_covered = False
